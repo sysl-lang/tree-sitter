@@ -3,6 +3,7 @@ module sh.sysl.treesitter
 import sh.sysl.treesitter.c
 import sysl.buf.{Buf, buf}
 import sysl.raw.ptr_cast
+import sysl.slices.as_ptr
 import sysl.text.from_utf8_lossy
 
 // ## A query
@@ -181,7 +182,7 @@ struct Query
 
     /** Turns capture `name` off: no match reports it again. */
     disable_capture(*self, name: string) =
-        c.query_disable_capture(self.raw, bytes_ptr(name), u32(name.len))
+        c.query_disable_capture(self.raw, as_ptr(name.bytes), u32(name.len))
 
     /** Turns pattern `i` off. */
     disable_pattern(*self, i: u32) = c.query_disable_pattern(self.raw, i)
@@ -222,7 +223,7 @@ impl Drop for Query
 query(l: Language, source: string) -> Result[&Query, QueryError]
     var offset: u32 = 0
     var kind: u32 = 0
-    val q = c.query_new(l.raw, bytes_ptr(source), u32(source.len), &offset, &kind)
+    val q = c.query_new(l.raw, as_ptr(source.bytes), u32(source.len), &offset, &kind)
 
     if q != null then return Ok(Query(q))
 

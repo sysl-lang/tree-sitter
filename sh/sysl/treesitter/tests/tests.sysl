@@ -433,6 +433,16 @@ a_read_callback_supplies_the_text_in_chunks() =
     assert_eq(pair.text(), "", "the tree holds no text")
     assert_eq(pair.text_in(DOC), "\"a\": [1, true, null]", "but takes one")
 
+@test
+a_read_callback_may_answer_short_and_long_chunks_and_a_fresh_string_each_time() =
+    for size in [1, 5, 15, 16, 40]
+        val read: &Fn(u32, Point) -> string = (at, _) ->
+            if usize(at) >= DOC.len then "" else DOC[usize(at)..<min(usize(at) + usize(size), DOC.len)]
+
+        val t = json_parser().parse_with(read).expect("a tree")
+
+        assert_eq(t.root().sexp(), parsed(DOC).root().sexp(), "chunks of a given size read whole")
+
 // -- Logging ----------------------------------------------------------------------------------------
 
 private struct Heard

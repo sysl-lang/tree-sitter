@@ -172,7 +172,7 @@ struct Language
 
     /** The symbol a node kind is spelled with, or `None` where the grammar has none by that name. */
     symbol_for(self, name: string, named: bool) -> Option[u16]
-        val s = c.language_symbol_for_name(self.raw, bytes_ptr(name), u32(name.len), named)
+        val s = c.language_symbol_for_name(self.raw, as_ptr(name.bytes), u32(name.len), named)
 
         if s == 0 then None else Some(s)
 
@@ -181,7 +181,7 @@ struct Language
     field_name(self, id: u16) -> Option[string] = text_or_none(c.language_field_name_for_id(self.raw, id))
 
     field_id(self, name: string) -> Option[u16]
-        val f = c.language_field_id_for_name(self.raw, bytes_ptr(name), u32(name.len))
+        val f = c.language_field_id_for_name(self.raw, as_ptr(name.bytes), u32(name.len))
 
         if f == 0 then None else Some(f)
 
@@ -315,6 +315,3 @@ private[treesitter] text_or_none(p: *u8) -> Option[string] =
 
 /** A `const char *` that is always there. */
 private[treesitter] text_of(p: *u8) -> string = text_or_none(p).unwrap_or("")
-
-/** The front of a string's bytes, for a C function that also takes the length. */
-private[treesitter] bytes_ptr(s: string) -> *u8 = as_ptr(s.bytes)

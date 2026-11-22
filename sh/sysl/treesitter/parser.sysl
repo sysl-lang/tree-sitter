@@ -50,7 +50,7 @@ struct Parser
      * changed, the parse reuses every subtree the edit did not touch.
      */
     parse(*self, text: string, old: Option[&Tree] = None) -> Result[&Tree, Error]
-        val t = c.parser_parse_string(self.raw, raw_tree(old), bytes_ptr(text), u32(text.len))
+        val t = c.parser_parse_string(self.raw, raw_tree(old), as_ptr(text.bytes), u32(text.len))
 
         if t == null then return Err(NoLanguage)
 
@@ -63,7 +63,7 @@ struct Parser
      * answers `""`, and `Node.text_in` takes the text explicitly.
      */
     parse_with(*self, read: &Fn(u32, Point) -> string, old: Option[&Tree] = None) -> Result[&Tree, Error]
-        val r: &Reader = Reader(read, "")
+        val r: &Reader = Reader(read, buf())
         val input = c.Input(ptr_cast(&*r), &read_chunk, c.ENCODING_UTF8, null)
         val t = c.parser_parse(self.raw, raw_tree(old), input)
 
@@ -78,7 +78,7 @@ struct Parser
                         old: Option[&Tree] = None) -> Result[&Tree, Error]
         if self.language().is_none() then return Err(NoLanguage)
 
-        val r: &Reader = Reader((at, _) -> if at >= u32(text.len) then "" else text[usize(at)..<text.len], "")
+        val r: &Reader = Reader((at, _) -> if at >= u32(text.len) then "" else text[usize(at)..<text.len], buf())
         val input = c.Input(ptr_cast(&*r), &read_chunk, c.ENCODING_UTF8, null)
 
         self.progress = Some(check)
@@ -112,7 +112,7 @@ struct Parser
      */
     parse_decoded(*self, read: &Fn(u32, Point) -> string, decode: *extern(*u8, u32, *i32) -> u32,
                   old: Option[&Tree] = None) -> Result[&Tree, Error]
-        val r: &Reader = Reader(read, "")
+        val r: &Reader = Reader(read, buf())
         val input = c.Input(ptr_cast(&*r), &read_chunk, c.ENCODING_CUSTOM, ptr_cast(decode))
         val t = c.parser_parse(self.raw, raw_tree(old), input)
 
@@ -180,7 +180,7 @@ private raw_tree(t: Option[&Tree]) -> *c.Tree = t match
  */
 private struct Reader
     f: &Fn(u32, Point) -> string
-    last: string
+    last: Buf[u8]
 
 // `TSInput.read` takes its position as a `TSPoint` by value, and only an exported function has an
 // address C can call with an aggregate argument.
@@ -189,9 +189,11 @@ private read_chunk(payload: *u8, at: u32, where: c.Point, n: *u32) -> *u8
     val r: *Reader = ptr_cast(payload)
     val f = r.f
 
-    r.last = f(at, point_of(where))
-    *n = u32(r.last.len)
-    bytes_ptr(r.last)
+    val chunk = f(at, point_of(where))
+    r.last.clear()
+    r.last.extend(chunk.bytes)
+    *n = u32(r.last.len())
+    as_ptr(r.last.view())
 
 private progress_step(state: *c.ParseState) -> bool
     val p: *Parser = ptr_cast(state.payload)

@@ -3,6 +3,7 @@ module sh.sysl.treesitter
 import sh.sysl.treesitter.c
 import sysl.buf.{Buf, buf}
 import sysl.raw.ptr_cast
+import sysl.slices.as_ptr
 import sysl.text.from_utf8_lossy
 
 /** A syntax tree, and the text it was parsed from.
@@ -169,8 +170,10 @@ struct Node
         out
 
     /** The child under field `name`, like `key` of a JSON `pair`. */
-    child_by_field(self, name: string) -> Option[Node] =
-        self.wrap(c.node_child_by_field_name(self.raw, bytes_ptr(name), u32(name.len)))
+    child_by_field(self, name: string) -> Option[Node]
+        var field: Buf[u8] = buf()
+        field.extend(name.bytes)
+        self.wrap(c.node_child_by_field_name(self.raw, as_ptr(field.view()), u32(field.len())))
 
     /** The field the `i`th child sits under, if any. */
     field_name_for_child(self, i: u32) -> Option[string] =
