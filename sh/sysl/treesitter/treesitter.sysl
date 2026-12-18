@@ -150,7 +150,7 @@ enum SymbolKind
  * is a pointer that may be copied freely.
  */
 struct Language
-    private[treesitter] raw: *c.Language
+    private[treesitter] raw: *const c.Language
 
     /** The ABI version the grammar was generated for. */
     abi_version(self) -> u32 = c.language_abi_version(self.raw)
@@ -232,7 +232,7 @@ struct LanguageVersion
     minor: u8
     patch: u8
 
-private[treesitter] symbols_of(p: *u16, n: u32) -> Buf[u16]
+private[treesitter] symbols_of(p: *const u16, n: u32) -> Buf[u16]
     var out: Buf[u16] = buf()
 
     for i in 0..<n
@@ -274,7 +274,7 @@ impl Drop for LookaheadIterator
     drop(self) = c.lookahead_iterator_delete(self.raw)
 
 /** A grammar's `tree_sitter_<name>()` answer, as a `Language`. This is what a grammar package calls. */
-language(raw: *c.Language) -> Language = Language(raw)
+language(raw: *const c.Language) -> Language = Language(raw)
 
 /** The ABI versions this tree-sitter accepts, oldest and newest. */
 abi_versions() -> (u32, u32) = (c.MIN_COMPATIBLE_LANGUAGE_VERSION, c.LANGUAGE_VERSION)
@@ -317,4 +317,4 @@ private[treesitter] text_or_none(p: *u8) -> Option[string] =
 private[treesitter] text_of(p: *u8) -> string = text_or_none(p).unwrap_or("")
 
 /** The front of a string's bytes, for a C function that also takes the length. */
-private[treesitter] bytes_ptr(s: string) -> *u8 = as_ptr(s.bytes)
+private[treesitter] bytes_ptr(s: string) -> *const u8 = as_ptr(s.bytes)

@@ -3,7 +3,7 @@
 // This is the block a consumer writes to reach this package:
 //
 //     dependencies {
-//       tree-sitter { git = "github.com/sysl-lang/tree-sitter", version = "0.2.0" }
+//       tree-sitter { git = "github.com/sysl-lang/tree-sitter", version = "0.2.1" }
 //     }
 //
 // **The library has to be installed, and so do its headers**; the JSON grammar the tests use is
@@ -17,9 +17,9 @@
 
 package {
   name    = "tree-sitter"
-  version = "0.2.0"
+  version = "0.2.1"
 
-  sysl = "0.11.14"
+  sysl = "0.21.0"
 }
 
 // `heap`, because every parser, tree, cursor and query is a `&T` whose destructor frees what
