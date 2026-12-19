@@ -3,9 +3,11 @@ module sh.sysl.treesitter.tests
 
 import sh.sysl.treesitter.*
 import sh.sysl.treesitter.c
+import sh.sysl.treesitter.json
 import sh.sysl.treesitter.json.{json_language, json_language_claiming_abi}
 import sysl.buf.{Buf, buf}
 import sysl.math.min
+import sysl.text.from_cstring
 
 // The tests are a module of their own because they parse with the JSON grammar, and the grammar's
 // module depends on this package's root: a test file in the root importing it would be a cycle.
@@ -516,6 +518,16 @@ included_ranges_limit_the_parse() =
         Err(e) -> assert_eq(describe(e), "the included ranges overlap or are out of order", "")
 
 // -- The language ------------------------------------------------------------------------------------
+
+// The header returns `const char *` from the name accessors, so the raw calls are `*const u8` and read
+// through `from_cstring` as they are.
+@test
+the_raw_name_accessors_are_const() =
+    val l = json.raw_json()
+    val name: *const u8 = c.language_name(l)
+
+    assert_eq(from_cstring(name).unwrap(), "json")
+    assert_eq(from_cstring(c.language_symbol_name(l, 0)).unwrap(), "end")
 
 @test
 the_language_describes_its_grammar() =

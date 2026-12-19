@@ -310,11 +310,11 @@ describe(e: Error) -> string = e match
 // ## The two string shapes C hands back
 
 /** A `const char *` that is static or owned by somebody else, null meaning absent. */
-private[treesitter] text_or_none(p: *u8) -> Option[string] =
+private[treesitter] text_or_none(p: *const u8) -> Option[string] =
     if p == null then None else from_cstring(p).ok()
 
 /** A `const char *` that is always there. */
-private[treesitter] text_of(p: *u8) -> string = text_or_none(p).unwrap_or("")
+private[treesitter] text_of(p: *const u8) -> string = text_or_none(p).unwrap_or("")
 
 /** The front of a string's bytes, for a C function that also takes the length. */
 private[treesitter] bytes_ptr(s: string) -> *const u8 = as_ptr(s.bytes)

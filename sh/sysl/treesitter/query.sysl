@@ -342,7 +342,7 @@ private query_progress_step(state: *c.QueryCursorState) -> bool
         Some(f) -> f(state.current_byte_offset)
         None -> false
 
-private sized_text(p: *u8, n: u32) -> string = if p == null then "" else from_utf8_lossy(p[0..<usize(n)])
+private sized_text(p: *const u8, n: u32) -> string = if p == null then "" else from_utf8_lossy(p[0..<usize(n)])
 
 private arg_texts(m: Match, args: Buf[PredicateArg]) -> Buf[string]
     var out: Buf[string] = buf()

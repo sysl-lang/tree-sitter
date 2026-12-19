@@ -200,7 +200,7 @@ private progress_step(state: *c.ParseState) -> bool
         Some(f) -> f(ParseProgress(state.current_byte_offset, state.has_error))
         None -> false
 
-private log_line(payload: *u8, kind: u32, line: *u8)
+private log_line(payload: *u8, kind: u32, line: *const u8)
     val p: *Parser = ptr_cast(payload)
 
     p.logger match

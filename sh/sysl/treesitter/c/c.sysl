@@ -74,7 +74,7 @@ struct Input
 /** `TSLogger`. */
 struct Logger
     payload: *u8
-    log: *extern(*u8, u32, *u8) -> unit
+    log: *extern(*u8, u32, *const u8) -> unit
 
 /** `TSParseState`: what a parse progress callback is shown. */
 struct ParseState
@@ -198,9 +198,9 @@ extern "ts_tree_get_changed_ranges" tree_get_changed_ranges(old: *const Tree, ne
 
 // ## Node
 
-extern "ts_node_type" node_type(n: Node) -> *u8
+extern "ts_node_type" node_type(n: Node) -> *const u8
 extern "ts_node_symbol" node_symbol(n: Node) -> u16
-extern "ts_node_grammar_type" node_grammar_type(n: Node) -> *u8
+extern "ts_node_grammar_type" node_grammar_type(n: Node) -> *const u8
 extern "ts_node_start_byte" node_start_byte(n: Node) -> u32
 extern "ts_node_start_point" node_start_point(n: Node) -> Point
 extern "ts_node_end_byte" node_end_byte(n: Node) -> u32
@@ -216,7 +216,7 @@ extern "ts_node_is_error" node_is_error(n: Node) -> bool
 extern "ts_node_parse_state" node_parse_state(n: Node) -> u16
 extern "ts_node_parent" node_parent(n: Node) -> Node
 extern "ts_node_child" node_child(n: Node, i: u32) -> Node
-extern "ts_node_field_name_for_child" node_field_name_for_child(n: Node, i: u32) -> *u8
+extern "ts_node_field_name_for_child" node_field_name_for_child(n: Node, i: u32) -> *const u8
 extern "ts_node_child_count" node_child_count(n: Node) -> u32
 extern "ts_node_named_child" node_named_child(n: Node, i: u32) -> Node
 extern "ts_node_named_child_count" node_named_child_count(n: Node) -> u32
@@ -233,7 +233,7 @@ extern "ts_node_language" node_language(n: Node) -> *const Language
 extern "ts_node_grammar_symbol" node_grammar_symbol(n: Node) -> u16
 extern "ts_node_next_parse_state" node_next_parse_state(n: Node) -> u16
 extern "ts_node_child_with_descendant" node_child_with_descendant(n: Node, descendant: Node) -> Node
-extern "ts_node_field_name_for_named_child" node_field_name_for_named_child(n: Node, i: u32) -> *u8
+extern "ts_node_field_name_for_named_child" node_field_name_for_named_child(n: Node, i: u32) -> *const u8
 extern "ts_node_child_by_field_id" node_child_by_field_id(n: Node, id: u16) -> Node
 extern "ts_node_first_child_for_byte" node_first_child_for_byte(n: Node, byte: u32) -> Node
 extern "ts_node_first_named_child_for_byte" node_first_named_child_for_byte(n: Node, byte: u32) -> Node
@@ -249,7 +249,7 @@ extern "ts_tree_cursor_new" tree_cursor_new(n: Node) -> TreeCursor
 extern "ts_tree_cursor_delete" tree_cursor_delete(c: *TreeCursor)
 extern "ts_tree_cursor_reset" tree_cursor_reset(c: *TreeCursor, n: Node)
 extern "ts_tree_cursor_current_node" tree_cursor_current_node(c: *const TreeCursor) -> Node
-extern "ts_tree_cursor_current_field_name" tree_cursor_current_field_name(c: *const TreeCursor) -> *u8
+extern "ts_tree_cursor_current_field_name" tree_cursor_current_field_name(c: *const TreeCursor) -> *const u8
 extern "ts_tree_cursor_goto_parent" tree_cursor_goto_parent(c: *TreeCursor) -> bool
 extern "ts_tree_cursor_goto_next_sibling" tree_cursor_goto_next_sibling(c: *TreeCursor) -> bool
 extern "ts_tree_cursor_goto_previous_sibling" tree_cursor_goto_previous_sibling(c: *TreeCursor) -> bool
@@ -278,9 +278,9 @@ extern "ts_query_capture_count" query_capture_count(q: *const Query) -> u32
 extern "ts_query_string_count" query_string_count(q: *const Query) -> u32
 extern "ts_query_start_byte_for_pattern" query_start_byte_for_pattern(q: *const Query, i: u32) -> u32
 extern "ts_query_predicates_for_pattern" query_predicates_for_pattern(q: *const Query, i: u32, count: *u32) -> *const PredicateStep
-extern "ts_query_capture_name_for_id" query_capture_name_for_id(q: *const Query, i: u32, length: *u32) -> *u8
+extern "ts_query_capture_name_for_id" query_capture_name_for_id(q: *const Query, i: u32, length: *u32) -> *const u8
 extern "ts_query_capture_quantifier_for_id" query_capture_quantifier_for_id(q: *const Query, pattern: u32, capture: u32) -> u32
-extern "ts_query_string_value_for_id" query_string_value_for_id(q: *const Query, i: u32, length: *u32) -> *u8
+extern "ts_query_string_value_for_id" query_string_value_for_id(q: *const Query, i: u32, length: *u32) -> *const u8
 extern "ts_query_disable_capture" query_disable_capture(q: *Query, name: *const u8, length: u32)
 extern "ts_query_disable_pattern" query_disable_pattern(q: *Query, i: u32)
 
@@ -305,13 +305,13 @@ extern "ts_query_cursor_next_capture" query_cursor_next_capture(c: *QueryCursor,
 extern "ts_language_copy" language_copy(l: *const Language) -> *const Language
 extern "ts_language_delete" language_delete(l: *const Language)
 extern "ts_language_abi_version" language_abi_version(l: *const Language) -> u32
-extern "ts_language_name" language_name(l: *const Language) -> *u8
+extern "ts_language_name" language_name(l: *const Language) -> *const u8
 extern "ts_language_symbol_count" language_symbol_count(l: *const Language) -> u32
-extern "ts_language_symbol_name" language_symbol_name(l: *const Language, s: u16) -> *u8
+extern "ts_language_symbol_name" language_symbol_name(l: *const Language, s: u16) -> *const u8
 extern "ts_language_symbol_type" language_symbol_type(l: *const Language, s: u16) -> u32
 extern "ts_language_symbol_for_name" language_symbol_for_name(l: *const Language, name: *const u8, length: u32, named: bool) -> u16
 extern "ts_language_field_count" language_field_count(l: *const Language) -> u32
-extern "ts_language_field_name_for_id" language_field_name_for_id(l: *const Language, id: u16) -> *u8
+extern "ts_language_field_name_for_id" language_field_name_for_id(l: *const Language, id: u16) -> *const u8
 extern "ts_language_field_id_for_name" language_field_id_for_name(l: *const Language, name: *const u8, length: u32) -> u16
 extern "ts_language_is_parseable" language_is_parseable(l: *const Language) -> bool
 extern "ts_language_is_wasm" language_is_wasm(l: *const Language) -> bool
@@ -330,4 +330,4 @@ extern "ts_lookahead_iterator_reset" lookahead_iterator_reset(it: *LookaheadIter
 extern "ts_lookahead_iterator_language" lookahead_iterator_language(it: *const LookaheadIterator) -> *const Language
 extern "ts_lookahead_iterator_next" lookahead_iterator_next(it: *LookaheadIterator) -> bool
 extern "ts_lookahead_iterator_current_symbol" lookahead_iterator_current_symbol(it: *const LookaheadIterator) -> u16
-extern "ts_lookahead_iterator_current_symbol_name" lookahead_iterator_current_symbol_name(it: *const LookaheadIterator) -> *u8
+extern "ts_lookahead_iterator_current_symbol_name" lookahead_iterator_current_symbol_name(it: *const LookaheadIterator) -> *const u8
